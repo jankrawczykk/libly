@@ -32,6 +32,7 @@ Plan funkcji jest rozłożony na etapy. Aktualny stan znajdziesz w sekcji Roadma
 * Osobne traktowanie ocen z praktyk zawodowych i zajęć praktycznych, jeśli Twoja szkoła je ma
 * Postęp w stronę świadectwa z wyróżnieniem (z konfigurowalnym progiem średniej)
 * Wykresy trendów oraz eksport danych lokalnie do pliku
+* Rozkład wpisów frekwencji według rodzaju, dnia tygodnia i numeru lekcji
 * Tryb demo na sztucznych danych, bez logowania
 
 ## Jak chronimy Twoje dane

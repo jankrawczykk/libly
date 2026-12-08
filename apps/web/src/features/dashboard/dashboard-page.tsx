@@ -2,6 +2,7 @@ import {
   ATTENDANCE_KINDS,
   AttendanceKindSchema,
   calculateAbsenceBuffer,
+  calculateAttendanceBreakdown,
   calculateAttendanceSummary,
   calculateAttendanceTrend,
   calculateRecoveryRequirement,
@@ -15,6 +16,7 @@ import {
   suggestSubjectCategory,
   type AttendancePeriodSummary,
   type AttendanceTrendPoint,
+  type AttendanceBreakdown,
   type AttendanceStatus,
   type AttendanceKind,
   type AbsenceBuffer,
@@ -67,6 +69,24 @@ const ATTENDANCE_KIND_TRANSLATION_KEYS: Record<AttendanceKind, TranslationKey> =
     school_trip: 'settings.kindSchoolTrip',
     other: 'settings.kindOther',
   }
+
+const WEEKDAY_TRANSLATION_KEYS: Record<number, TranslationKey> = {
+  0: 'dashboard.weekdaySunday',
+  1: 'dashboard.weekdayMonday',
+  2: 'dashboard.weekdayTuesday',
+  3: 'dashboard.weekdayWednesday',
+  4: 'dashboard.weekdayThursday',
+  5: 'dashboard.weekdayFriday',
+  6: 'dashboard.weekdaySaturday',
+}
+
+function getWeekdayTranslationKey(weekday: number): TranslationKey {
+  const translationKey = WEEKDAY_TRANSLATION_KEYS[weekday]
+  if (translationKey === undefined) {
+    throw new RangeError(`Unexpected weekday value: ${String(weekday)}`)
+  }
+  return translationKey
+}
 
 const SUBJECT_CATEGORY_TRANSLATION_KEYS: Record<
   SubjectCategory,
@@ -232,6 +252,63 @@ function AttendanceTrendChart({
         </>
       )}
     </figure>
+  )
+}
+
+function AttendanceBreakdownDetails({
+  breakdown,
+  subject,
+}: {
+  breakdown: AttendanceBreakdown
+  subject: string
+}) {
+  return (
+    <details className={styles['breakdown']}>
+      <summary>{t('dashboard.breakdownTitle')}</summary>
+      <section aria-label={t('dashboard.breakdownByKind', { subject })}>
+        <h4>{t('dashboard.breakdownByKindTitle')}</h4>
+        {breakdown.byKind.length === 0 ? (
+          <p>{t('dashboard.breakdownEmpty')}</p>
+        ) : (
+          <ul>
+            {breakdown.byKind.map(({ kind, count }) => (
+              <li key={kind}>
+                {t(ATTENDANCE_KIND_TRANSLATION_KEYS[kind])}: {count}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-label={t('dashboard.breakdownByWeekday', { subject })}>
+        <h4>{t('dashboard.breakdownByWeekdayTitle')}</h4>
+        {breakdown.byWeekday.length === 0 ? (
+          <p>{t('dashboard.breakdownEmpty')}</p>
+        ) : (
+          <ul>
+            {breakdown.byWeekday.map(({ weekday, count }) => (
+              <li key={weekday}>
+                {t(getWeekdayTranslationKey(weekday))}: {count}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section aria-label={t('dashboard.breakdownByLesson', { subject })}>
+        <h4>{t('dashboard.breakdownByLessonTitle')}</h4>
+        {breakdown.byLessonNumber.length === 0 ? (
+          <p>{t('dashboard.breakdownEmpty')}</p>
+        ) : (
+          <ul>
+            {breakdown.byLessonNumber.map(({ lessonNumber, count }) => (
+              <li key={lessonNumber}>
+                {t('dashboard.breakdownLessonNumber', { lessonNumber })}:{' '}
+                {count}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </details>
   )
 }
 
@@ -857,6 +934,14 @@ function DashboardContent({
                       trendEntries,
                       schoolProfile,
                       subject.subject,
+                    )}
+                    subject={subject.subject}
+                  />
+                  <AttendanceBreakdownDetails
+                    breakdown={calculateAttendanceBreakdown(
+                      trendEntries.filter(
+                        (entry) => entry.subject === subject.subject,
+                      ),
                     )}
                     subject={subject.subject}
                   />
