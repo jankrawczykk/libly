@@ -5,6 +5,7 @@ import {
   calculateAttendanceBreakdown,
   calculateAttendanceSummary,
   calculateAttendanceTrend,
+  calculateGradeSummary,
   calculateRecoveryRequirement,
   classifyAttendanceStatus,
   simulateAttendance,
@@ -17,6 +18,9 @@ import {
   type AttendancePeriodSummary,
   type AttendanceTrendPoint,
   type AttendanceBreakdown,
+  type GradeAverage,
+  type GradePeriodAverages,
+  type GradeSummary,
   type AttendanceStatus,
   type AttendanceKind,
   type AbsenceBuffer,
@@ -136,6 +140,139 @@ function formatPercentage(percentage: number | null): string {
   return `${new Intl.NumberFormat('pl-PL', {
     maximumFractionDigits: 1,
   }).format(percentage)}%`
+}
+
+function formatGradeAverage(average: number | null): string {
+  if (average === null) {
+    return t('dashboard.noGradeAverage')
+  }
+
+  return new Intl.NumberFormat('pl-PL', {
+    maximumFractionDigits: 2,
+  }).format(average)
+}
+
+function GradeAveragesSection({
+  schoolProfile,
+  period,
+}: {
+  schoolProfile: SchoolProfile
+  period: keyof GradePeriodAverages
+}) {
+  const gradesQuery = useQuery({
+    queryKey: ['grades'],
+    queryFn: apiClient.getGrades,
+  })
+
+  if (gradesQuery.isPending) {
+    return (
+      <section
+        className={styles['gradeSection']}
+        aria-labelledby="grades-title"
+      >
+        <h2 id="grades-title">{t('dashboard.gradesTitle')}</h2>
+        <p role="status">{t('dashboard.gradesLoading')}</p>
+      </section>
+    )
+  }
+
+  if (gradesQuery.isError) {
+    const message =
+      gradesQuery.error instanceof ApiClientError &&
+      gradesQuery.error.code === 'UNAUTHENTICATED'
+        ? t('dashboard.sessionExpired')
+        : t('dashboard.gradesLoadError')
+    return (
+      <section
+        className={styles['gradeSection']}
+        aria-labelledby="grades-title"
+      >
+        <h2 id="grades-title">{t('dashboard.gradesTitle')}</h2>
+        <p className={styles['error']} role="alert">
+          {message}
+        </p>
+        <button
+          className={styles['secondaryButton']}
+          onClick={() => {
+            void gradesQuery.refetch()
+          }}
+          type="button"
+        >
+          {t('dashboard.retry')}
+        </button>
+      </section>
+    )
+  }
+
+  const summary: GradeSummary = calculateGradeSummary(
+    gradesQuery.data,
+    schoolProfile,
+  )
+  const subjects = [...summary.subjects].sort((first, second) =>
+    first.subject.localeCompare(second.subject, 'pl'),
+  )
+
+  function averageText(average: GradeAverage): string {
+    return formatGradeAverage(average.average)
+  }
+
+  function separateAverage(
+    label: string,
+    averages: GradePeriodAverages | null,
+  ) {
+    if (averages === null) {
+      return null
+    }
+
+    return (
+      <p>
+        {label}: <strong>{averageText(averages[period])}</strong>
+      </p>
+    )
+  }
+
+  return (
+    <section className={styles['gradeSection']} aria-labelledby="grades-title">
+      <h2 id="grades-title">{t('dashboard.gradesTitle')}</h2>
+      {gradesQuery.data.length === 0 ? (
+        <p>{t('dashboard.noGrades')}</p>
+      ) : (
+        <>
+          <p>
+            {t('dashboard.overallGradeAverage')}:{' '}
+            <strong>{averageText(summary.overall[period])}</strong>
+          </p>
+          {separateAverage(
+            t('dashboard.workPlacementAverage'),
+            summary.separate.workPlacement,
+          )}
+          {separateAverage(
+            t('dashboard.practicalClassesAverage'),
+            summary.separate.practicalClasses,
+          )}
+          <div className={styles['gradeTableWrapper']}>
+            <table className={styles['gradeTable']}>
+              <caption>{t('dashboard.subjectGradeAverages')}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{t('dashboard.gradeSubject')}</th>
+                  <th scope="col">{t('dashboard.gradeAverage')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {subjects.map((subject) => (
+                  <tr key={subject.subject}>
+                    <th scope="row">{subject.subject}</th>
+                    <td>{averageText(subject[period])}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </section>
+  )
 }
 
 function getStatusPercentage(
@@ -1018,6 +1155,10 @@ function DashboardContent({
           </ol>
         )}
       </section>
+      <GradeAveragesSection
+        period={selectedPeriod}
+        schoolProfile={schoolProfile}
+      />
     </>
   )
 }

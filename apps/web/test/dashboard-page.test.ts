@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   getSchoolProfilePreset,
   type AttendanceEntry,
+  type Grade,
   type SchoolProfile,
 } from '@libly/core'
 import { createElement } from 'react'
@@ -53,9 +54,43 @@ const ATTENDANCE_ENTRIES: AttendanceEntry[] = [
   },
 ]
 
+const GRADES: Grade[] = [
+  {
+    subject: 'Matematyka',
+    value: 5,
+    rawValue: '5',
+    weight: 2,
+    category: 'general',
+    date: '2026-09-01',
+    semester: 1,
+    countsToAverage: true,
+  },
+  {
+    subject: 'Matematyka',
+    value: 3,
+    rawValue: '3',
+    weight: 1,
+    category: 'general',
+    date: '2026-09-02',
+    semester: 1,
+    countsToAverage: true,
+  },
+  {
+    subject: 'Historia',
+    value: 4,
+    rawValue: '4',
+    weight: 1,
+    category: 'general',
+    date: '2027-01-03',
+    semester: 2,
+    countsToAverage: true,
+  },
+]
+
 function renderDashboard(
   profile = getSchoolProfilePreset('primary').profile,
   additionalEntries: AttendanceEntry[] = [],
+  grades: Grade[] = GRADES,
 ) {
   const queryClient = new QueryClient()
   queryClient.setQueryData(['session'], { authenticated: true })
@@ -64,6 +99,7 @@ function renderDashboard(
     ['attendance'],
     [...ATTENDANCE_ENTRIES, ...additionalEntries],
   )
+  queryClient.setQueryData(['grades'], grades)
   const markup = renderToStaticMarkup(
     createElement(
       QueryClientProvider,
@@ -113,6 +149,27 @@ test('shows annual overall attendance and semesters from validated data', () => 
   expect(markup).toMatch(/aria-pressed="true"[^>]*>Cały rok<\/button>/u)
   expect(markup).toMatch(/aria-pressed="false"[^>]*>Semestr 1<\/button>/u)
   expect(markup).toMatch(/aria-pressed="false"[^>]*>Semestr 2<\/button>/u)
+})
+
+test('shows overall and per-subject grade averages from grades endpoint data', () => {
+  const markup = renderDashboard()
+
+  expect(markup).toContain('Średnie ocen')
+  expect(markup).toContain('Średnia ogólna:')
+  expect(markup).toContain('<strong>4,25</strong>')
+  expect(markup).toContain('<th scope="row">Historia</th><td>4</td>')
+  expect(markup).toContain('<th scope="row">Matematyka</th><td>4,33</td>')
+})
+
+test('shows an explicit empty state when no grades are available', () => {
+  const markup = renderDashboard(
+    getSchoolProfilePreset('primary').profile,
+    [],
+    [],
+  )
+
+  expect(markup).toContain('Brak ocen do wyświetlenia.')
+  expect(markup).not.toContain('Średnia ogólna:')
 })
 
 test('shows the what-if attendance simulator for each subject', () => {
