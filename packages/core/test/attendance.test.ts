@@ -6,6 +6,7 @@ import {
   calculateAttendanceSummary,
   calculateRecoveryRequirement,
   calculateAttendanceTrend,
+  calculateAttendanceBreakdown,
   getSchoolProfilePreset,
   simulateAttendance,
 } from '../src/index.js'
@@ -435,5 +436,51 @@ describe('calculateAttendanceSummary', () => {
     )
 
     expect(summary.overall.year.percentage).toBe((2 / 3) * 100)
+  })
+})
+
+describe('calculateAttendanceBreakdown', () => {
+  test('counts kinds, weekdays, and lesson numbers deterministically', () => {
+    expect(
+      calculateAttendanceBreakdown([
+        entry({
+          date: '2026-09-07',
+          lessonNumber: 1,
+          kind: 'absent_unexcused',
+        }),
+        entry({
+          date: '2026-09-08',
+          lessonNumber: 2,
+          kind: 'late',
+        }),
+        entry({
+          date: '2026-09-08',
+          lessonNumber: 1,
+          kind: 'absent_excused',
+        }),
+      ]),
+    ).toEqual({
+      byKind: [
+        { kind: 'absent_unexcused', count: 1 },
+        { kind: 'late', count: 1 },
+        { kind: 'absent_excused', count: 1 },
+      ],
+      byWeekday: [
+        { weekday: 1, count: 1 },
+        { weekday: 2, count: 2 },
+      ],
+      byLessonNumber: [
+        { lessonNumber: 1, count: 2 },
+        { lessonNumber: 2, count: 1 },
+      ],
+    })
+  })
+
+  test('returns empty groups when there are no entries', () => {
+    expect(calculateAttendanceBreakdown([])).toEqual({
+      byKind: [],
+      byWeekday: [],
+      byLessonNumber: [],
+    })
   })
 })

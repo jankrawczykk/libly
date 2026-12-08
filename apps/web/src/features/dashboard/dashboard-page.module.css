@@ -341,6 +341,36 @@
   overflow: auto;
 }
 
+.breakdown {
+  width: 100%;
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  text-align: left;
+}
+
+.breakdown summary {
+  color: var(--color-accent);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.breakdown section {
+  margin-top: var(--space-3);
+}
+
+.breakdown h4,
+.breakdown ul,
+.breakdown p {
+  margin: 0;
+}
+
+.breakdown ul {
+  padding-left: var(--space-4);
+}
+
 .simulator {
   display: grid;
   grid-template-columns: auto 5rem;

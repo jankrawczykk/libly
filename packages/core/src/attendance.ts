@@ -53,6 +53,24 @@ export interface AttendanceTrendPoint extends AttendancePercentage {
   date: string
 }
 
+export interface AttendanceCount {
+  count: number
+}
+
+export interface AttendanceWeekdayCount extends AttendanceCount {
+  weekday: number
+}
+
+export interface AttendanceLessonNumberCount extends AttendanceCount {
+  lessonNumber: number
+}
+
+export interface AttendanceBreakdown {
+  byKind: { kind: AttendanceEntry['kind']; count: number }[]
+  byWeekday: AttendanceWeekdayCount[]
+  byLessonNumber: AttendanceLessonNumberCount[]
+}
+
 export interface AttendancePeriodSummary {
   year: AttendancePercentage
   semester1: AttendancePercentage
@@ -340,4 +358,34 @@ export function calculateAttendanceTrend(
   }
 
   return points
+}
+
+export function calculateAttendanceBreakdown(
+  entries: readonly AttendanceEntry[],
+): AttendanceBreakdown {
+  const byKind = new Map<AttendanceEntry['kind'], number>()
+  const byWeekday = new Map<number, number>()
+  const byLessonNumber = new Map<number, number>()
+
+  for (const entry of entries) {
+    byKind.set(entry.kind, (byKind.get(entry.kind) ?? 0) + 1)
+
+    const weekday = new Date(`${entry.date}T00:00:00.000Z`).getUTCDay()
+    byWeekday.set(weekday, (byWeekday.get(weekday) ?? 0) + 1)
+
+    byLessonNumber.set(
+      entry.lessonNumber,
+      (byLessonNumber.get(entry.lessonNumber) ?? 0) + 1,
+    )
+  }
+
+  return {
+    byKind: [...byKind].map(([kind, count]) => ({ kind, count })),
+    byWeekday: [...byWeekday]
+      .sort(([first], [second]) => first - second)
+      .map(([weekday, count]) => ({ weekday, count })),
+    byLessonNumber: [...byLessonNumber]
+      .sort(([first], [second]) => first - second)
+      .map(([lessonNumber, count]) => ({ lessonNumber, count })),
+  }
 }

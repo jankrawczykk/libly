@@ -132,6 +132,17 @@ test('shows an accessible attendance trend and its data points', () => {
   expect(markup).toContain('2026-09-03: 50%')
 })
 
+test('shows kind, weekday, and lesson-number breakdowns for each subject', () => {
+  const markup = renderDashboard()
+
+  expect(markup).toContain('Pokaż szczegółowy rozkład')
+  expect(markup).toContain('Rodzaj wpisu')
+  expect(markup).toContain('Dzień tygodnia')
+  expect(markup).toContain('Numer lekcji')
+  expect(markup).toContain('Wtorek: 1')
+  expect(markup).toContain('Lekcja 3: 1')
+})
+
 test('orders subjects from lowest attendance to highest', () => {
   const markup = renderDashboard()
   const chemistryPosition = markup.indexOf('Chemia')
