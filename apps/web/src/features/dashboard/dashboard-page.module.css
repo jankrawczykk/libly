@@ -23,6 +23,47 @@
   background: var(--color-surface-muted);
 }
 
+.gradeSection {
+  margin-top: var(--space-8);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.gradeSection h2 {
+  margin: 0 0 var(--space-4);
+}
+
+.gradeTableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.gradeTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.gradeTable caption {
+  margin-bottom: var(--space-3);
+  font-weight: 700;
+  text-align: left;
+}
+
+.gradeTable th,
+.gradeTable td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.gradeTable td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .header {
   display: flex;
   align-items: center;

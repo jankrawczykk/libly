@@ -28,7 +28,7 @@ Plan funkcji jest rozłożony na etapy. Aktualny stan znajdziesz w sekcji Roadma
 * Pełne dopasowanie do Twojej szkoły (typ szkoły, próg frekwencji ze statutu, zasady liczenia, praktyki zawodowe), opisane niżej w sekcji Ustawienia szkoły
 * Ile lekcji możesz jeszcze opuścić i ile musisz być obecny, żeby wrócić nad próg
 * Symulator frekwencji i ocen
-* Średnia ważona, także wtedy, gdy szkoła wyłączyła ją w Librusie
+* Średnie ocen ogółem i według przedmiotu (obecnie na danych trybu demo)
 * Osobne traktowanie ocen z praktyk zawodowych i zajęć praktycznych, jeśli Twoja szkoła je ma
 * Postęp w stronę świadectwa z wyróżnieniem (z konfigurowalnym progiem średniej)
 * Wykresy trendów oraz eksport danych lokalnie do pliku
